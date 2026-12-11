@@ -2,6 +2,7 @@ package com.thesis.electronic_invoice.service.impl;
 
 import com.thesis.electronic_invoice.constant.ApprovalStatus;
 import com.thesis.electronic_invoice.constant.AuditAction;
+import com.thesis.electronic_invoice.constant.UserRole;
 import com.thesis.electronic_invoice.dto.request.UserRequest;
 import com.thesis.electronic_invoice.dto.response.LoginResponse;
 import com.thesis.electronic_invoice.model.MstUsers;
@@ -80,11 +81,14 @@ public class UserServiceImpl implements UserService {
         if (!user.getUsername().equals(request.getUsername()) && users.existsByUsernameAndActiveTrue(request.getUsername())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already exists");
         }
+        String remarks = user.getUserRole() != request.getUserRole()
+                ? "Role changed from " + roleLabel(user.getUserRole()) + " to " + roleLabel(request.getUserRole())
+                : null;
         copy(user, request, request.getPassword() != null && !request.getPassword().isBlank());
         user.setUpdatedBy(actor.getUsername());
         user.setUpdatedDt(LocalDateTime.now());
         MstUsers saved = users.save(user);
-        audit.record(null, actor, AuditAction.UPDATE_USER, before, snapshot(saved), null);
+        audit.record(null, actor, AuditAction.UPDATE_USER, before, snapshot(saved), remarks);
         return view(saved);
     }
 
@@ -107,6 +111,14 @@ public class UserServiceImpl implements UserService {
         user.setUpdatedDt(LocalDateTime.now());
         MstUsers saved = users.save(user);
         audit.record(null, actor, AuditAction.DELETE_USER, before, snapshot(saved), null);
+    }
+
+    private static String roleLabel(UserRole role) {
+        return switch (role) {
+            case ADMIN -> "Admin";
+            case APPROVER_LV1 -> "Approver Level 1";
+            case APPROVER_LV2 -> "Approver Level 2";
+        };
     }
 
     private Map<String, Object> snapshot(MstUsers user) {
