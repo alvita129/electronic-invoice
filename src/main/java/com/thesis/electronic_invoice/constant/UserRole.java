@@ -1,6 +1,7 @@
 package com.thesis.electronic_invoice.constant;
 
 public enum UserRole {
+    AUDITOR(null),
     ADMIN(0),
     APPROVER_LV1(1),
     APPROVER_LV2(2);

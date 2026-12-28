@@ -5,6 +5,7 @@ import com.thesis.electronic_invoice.dto.response.ResponseDTO;
 import com.thesis.electronic_invoice.security.JwtAuthenticationFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
+import org.springframework.http.HttpMethod;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
@@ -81,8 +82,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/**").authenticated()
                         .requestMatchers("/actuator/health").permitAll()
                         .requestMatchers("/api/users/**").hasRole("ADMIN")
-                        .requestMatchers("/api/invoices/*/trail").hasRole("ADMIN")
-                        .requestMatchers("/api/audit-trail/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/invoices/*/trail").hasAnyRole("ADMIN", "AUDITOR")
+                        .requestMatchers(HttpMethod.GET, "/api/invoices/*").hasAnyRole("ADMIN", "AUDITOR")
+                        .requestMatchers("/api/audit-trail/**").hasRole("AUDITOR")
                         .requestMatchers("/api/invoices/**").hasRole("ADMIN")
                         .requestMatchers("/api/approvals/**").hasAnyRole("APPROVER_LV1", "APPROVER_LV2")
                         .anyRequest().authenticated()

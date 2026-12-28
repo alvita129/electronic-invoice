@@ -14,7 +14,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/audit-trail")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasRole('AUDITOR')")
 public class AuditTrailController {
     private final AuditService auditService;
 

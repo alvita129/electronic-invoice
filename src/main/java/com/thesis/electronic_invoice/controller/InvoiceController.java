@@ -25,6 +25,7 @@ public class InvoiceController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN','AUDITOR')")
     public ResponseDTO<InvoiceView> get(@PathVariable UUID id) {
         return ResponseDTO.success("Invoice loaded", service.get(id));
     }
@@ -56,6 +57,7 @@ public class InvoiceController {
     }
 
     @GetMapping("/{id}/trail")
+    @PreAuthorize("hasAnyRole('ADMIN','AUDITOR')")
     public ResponseDTO<List<AuditView>> audit(@PathVariable UUID id) {
         return ResponseDTO.success("Invoice trail loaded", service.trail(id));
     }

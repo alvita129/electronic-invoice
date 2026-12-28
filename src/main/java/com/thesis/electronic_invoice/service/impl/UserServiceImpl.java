@@ -118,6 +118,7 @@ public class UserServiceImpl implements UserService {
             case ADMIN -> "Admin";
             case APPROVER_LV1 -> "Approver Level 1";
             case APPROVER_LV2 -> "Approver Level 2";
+            case AUDITOR -> "Auditor";
         };
     }
 
